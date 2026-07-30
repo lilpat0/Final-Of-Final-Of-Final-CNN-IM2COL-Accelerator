@@ -1,0 +1,83 @@
+meta:
+  version: 1
+
+# ======================
+# Design
+# ======================
+
+DESIGN_NAME: top
+
+# Package first. Previous list referenced src/mac_unit2.sv and
+# src/mmm_sequencer2.sv, which don't exist in this repo -- the real
+# files are mac_unit.sv (module mac_unit) and mmm_sequencer.sv (module
+# mmm_sequencer), both added below. Top2.sv is the file that actually
+# has the img_we/img_data/wt_we/wt_data/out_data/busy/done port list
+# the pin cfg targets, so it stays as the top-level file.
+VERILOG_FILES:
+  - dir::src/system_params.sv
+  - dir::src/memory.sv
+  - dir::src/mac_unit.sv
+  - dir::src/im2col.sv
+  - dir::src/fsm.sv
+  - dir::src/mmm_sequencer.sv
+  - dir::src/Top2.sv
+
+# ======================
+# Clock
+# ======================
+
+CLOCK_PORT: clk
+CLOCK_PERIOD: 10.0
+
+# ======================
+# PDK
+# ======================
+
+PDK: sky130A
+STD_CELL_LIBRARY: sky130_fd_sc_hd
+
+# ======================
+# Constraints
+# ======================
+
+PNR_SDC_FILE: dir::src/top.sdc
+SIGNOFF_SDC_FILE: dir::src/top.sdc
+
+# ======================
+# Pin order
+# ======================
+# Restricts I/O placement to exactly the pins listed in pin_order.cfg
+# (N: clk/rst_n/start/busy/done, W: img_we + img_data[0:7],
+#  S: wt_we + wt_data[0:7], E: out_data[0:7]). Any top-level port not
+# listed here will make OpenLane2's io_place step error out, so this
+# also acts as a hard check that Top2.sv exposes nothing extra.
+FP_PIN_ORDER_CFG: dir::src/pin_order.cfg
+
+# ======================
+# Floorplan
+# ======================
+
+FP_SIZING: relative
+FP_CORE_UTIL: 35
+FP_ASPECT_RATIO: 1.0
+
+# ======================
+# Placement
+# ======================
+
+PL_TARGET_DENSITY_PCT: 45
+
+# ======================
+# Synthesis
+# ======================
+
+MAX_FANOUT_CONSTRAINT: 20
+SYNTH_STRATEGY: "DELAY 2"
+
+# ======================
+# Antenna
+# ======================
+
+RUN_ANTENNA_REPAIR: true
+RUN_HEURISTIC_DIODE_INSERTION: true
+GRT_ANTENNA_MARGIN: 25
